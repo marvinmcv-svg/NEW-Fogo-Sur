@@ -7,7 +7,8 @@ import { Header } from '../../../components/layout/Header'
 import { LivePreviewListener } from '../../../components/layout/LivePreviewListener'
 import { SkewerProgress } from '../../../components/layout/SkewerProgress'
 import { googleFontsHref, ThemeStyle } from '../../../components/layout/ThemeStyle'
-import { WhatsAppFab } from '../../../components/layout/WhatsAppFab'
+import { Concierge } from '../../../components/layout/Concierge'
+import { Loader } from '../../../components/layout/Loader'
 import { RevealObserver } from '../../../components/motion/RevealObserver'
 import { SmoothScroll } from '../../../components/motion/SmoothScroll'
 import { isLocale, localeTags } from '../../../i18n/locales'
@@ -76,6 +77,7 @@ export default async function LocaleLayout({
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       </head>
       <body>
+        <Loader locale={locale} tagline={['Churrascaria', settings.branchName].filter(Boolean).join(' · ')} />
         <a className="skip-link" href="#main">
           {ui.skip}
         </a>
@@ -101,7 +103,12 @@ export default async function LocaleLayout({
           {children}
         </main>
         <Footer locale={locale} settings={settings} nav={nav} whatsappHref={whatsappHref} extraLinks={extraLinks} />
-        <WhatsAppFab href={whatsappHref} label={ui.reserveWhatsapp ?? 'WhatsApp'} />
+        <Concierge
+          locale={locale}
+          whatsapp={settings.whatsapp}
+          phone={settings.phone}
+          hours={(settings.hours ?? []).map((h) => ({ days: h.days, time: h.time }))}
+        />
         <div className="grain" aria-hidden="true" />
       </body>
     </html>

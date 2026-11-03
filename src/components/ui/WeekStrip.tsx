@@ -17,8 +17,8 @@ export type WeekPromo = {
 
 const order = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const
 
-// The week at a glance: seven columns, today lit up (Bolivian time), each
-// day showing what's on. "Daily" promos show on every day.
+// The week at a glance: one column per day, today lit up (Bolivian time),
+// each day showing what's on. "Daily" promos fill days with no promo of their own.
 export function WeekStrip({ promos, locale, todayLabel }: { promos: WeekPromo[]; locale: Locale; todayLabel: string }) {
   const [today, setToday] = useState<string | null>(null)
 
@@ -35,6 +35,15 @@ export function WeekStrip({ promos, locale, todayLabel }: { promos: WeekPromo[];
 
   const daily = promos.filter((p) => p.days.includes('daily'))
 
+  // A day with nothing of its own shows the daily promos instead of an empty
+  // box; a day with no promos at all is left out rather than shown blank.
+  const days = order
+    .map((day, i) => {
+      const own = promos.filter((p) => p.days.includes(day))
+      return { day, i, list: own.length ? own : daily, fallback: !own.length }
+    })
+    .filter((d) => d.list.length)
+
   return (
     <div className="week">
       {daily.length ? (
@@ -49,29 +58,24 @@ export function WeekStrip({ promos, locale, todayLabel }: { promos: WeekPromo[];
           ))}
         </ul>
       ) : null}
-      <ol className="week__days">
-        {order.map((day, i) => {
-          const list = promos.filter((p) => p.days.includes(day))
+      <ol className="week__days" style={{ ['--days' as string]: days.length }}>
+        {days.map(({ day, i, list, fallback }, n) => {
           const isToday = day === today
           return (
-            <li key={day} className={`week__day ${isToday ? 'is-today' : ''} ${list.length ? '' : 'is-empty'}`} data-reveal="rise" style={{ ['--i' as string]: i }}>
+            <li key={day} className={`week__day ${isToday ? 'is-today' : ''} ${fallback ? 'is-daily' : ''}`} data-reveal="rise" style={{ ['--i' as string]: n }}>
               <p className="week__name">
                 {names[i]}
                 {isToday ? <span className="week__today">{todayLabel}</span> : null}
               </p>
-              {list.length ? (
-                <ul className="week__promos">
-                  {list.map((p) => (
-                    <li key={p.id} className="week__promo">
-                      {p.highlight ? <span className="week__highlight">{p.highlight}</span> : null}
-                      <span className="week__title">{p.title}</span>
-                      {p.time ? <span className="week__time">{p.time}</span> : null}
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <span className="week__ember" aria-hidden="true" />
-              )}
+              <ul className="week__promos">
+                {list.map((p) => (
+                  <li key={p.id} className="week__promo">
+                    {p.highlight ? <span className="week__highlight">{p.highlight}</span> : null}
+                    <span className="week__title">{p.title}</span>
+                    {p.time ? <span className="week__time">{p.time}</span> : null}
+                  </li>
+                ))}
+              </ul>
             </li>
           )
         })}

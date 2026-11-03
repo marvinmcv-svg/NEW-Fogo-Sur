@@ -83,7 +83,7 @@ export const getPromotions = cache(async (locale: Locale) => {
 
 export const getEventPackages = cache(async (locale: Locale) => {
   const p = await payload()
-  const res = await p.find({ collection: 'event-packages', locale, depth: 1, limit: 50, sort: 'order' })
+  const res = await p.find({ collection: 'event-packages', locale, depth: 2, limit: 50, sort: 'order' })
   return res.docs as EventPackage[]
 })
 

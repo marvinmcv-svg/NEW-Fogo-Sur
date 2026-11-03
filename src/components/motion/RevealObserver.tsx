@@ -23,7 +23,9 @@ export function RevealObserver() {
           }
         }
       },
-      { rootMargin: '0px 0px -12% 0px', threshold: 0.08 },
+      // Start as soon as an element's edge comes on screen, so content is
+      // already arriving while it scrolls in rather than leaving a blank band.
+      { rootMargin: '0px 0px -4% 0px', threshold: 0 },
     )
     const observeAll = () =>
       document.querySelectorAll('[data-reveal]:not(.is-in)').forEach((el) => io.observe(el))

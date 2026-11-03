@@ -17,7 +17,7 @@ export default async function ReservePage({ params }: { params: Promise<{ locale
 
   return (
     <>
-      <PageHeader eyebrow={page.eyebrow} title={page.title} intro={page.intro} media={page.media} />
+      <PageHeader eyebrow={page.eyebrow} title={page.title} intro={page.intro} media={page.media} compact />
       <div className="page-body">
         <ReserveForm
           labels={page.labels ?? {}}

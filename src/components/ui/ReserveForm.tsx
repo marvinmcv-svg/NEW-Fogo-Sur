@@ -94,11 +94,11 @@ export function ReserveForm({
               {labels.guests}
             </span>
             <div className="guests" role="group" aria-labelledby="guests-label">
-              <button type="button" onClick={() => setGuests((g) => Math.max(1, g - 1))} aria-label="−">
+              <button type="button" onClick={() => setGuests((g) => Math.max(1, g - 1))} aria-label={`${labels.guests ?? ''} −1`}>
                 −
               </button>
               <output aria-live="polite">{guests}</output>
-              <button type="button" onClick={() => setGuests((g) => Math.min(60, g + 1))} aria-label="+">
+              <button type="button" onClick={() => setGuests((g) => Math.min(60, g + 1))} aria-label={`${labels.guests ?? ''} +1`}>
                 +
               </button>
             </div>

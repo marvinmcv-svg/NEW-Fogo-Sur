@@ -13,6 +13,9 @@ type Props = { locale: Locale; settings: Setting; nav: Navigation; whatsappHref:
 export function Footer({ locale, settings, nav, whatsappHref, extraLinks }: Props) {
   const year = new Date().getFullYear()
   const socials = socialLinks(settings)
+  // The line above already carries the copyright; drop a leading
+  // "© <name>." from the legal note so it isn't said twice.
+  const legal = nav.footer?.legal?.replace(/^©\s*[^.。]*[.。]\s*/, '')
 
   return (
     <footer className="footer">
@@ -84,7 +87,7 @@ export function Footer({ locale, settings, nav, whatsappHref, extraLinks }: Prop
           <p>
             © {year} {settings.restaurantName}. {nav.ui?.allRights}
           </p>
-          {nav.footer?.legal ? <p>{nav.footer.legal}</p> : null}
+          {legal ? <p>{legal}</p> : null}
         </div>
       </div>
     </footer>

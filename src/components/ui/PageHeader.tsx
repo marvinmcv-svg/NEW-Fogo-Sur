@@ -4,10 +4,24 @@ import { EmberField } from '../motion/EmberField'
 import { splitLines } from '../../lib/format'
 import { asMedia, isVideo, mediaUrl, posterUrl, type MediaRef } from '../../lib/media'
 
-export function PageHeader({ eyebrow, title, intro, media }: { eyebrow?: string | null; title?: string | null; intro?: string | null; media?: MediaRef }) {
+// `compact` is for pages whose job is a form (reservations): a shorter
+// header so the form starts above the fold.
+export function PageHeader({
+  eyebrow,
+  title,
+  intro,
+  media,
+  compact,
+}: {
+  eyebrow?: string | null
+  title?: string | null
+  intro?: string | null
+  media?: MediaRef
+  compact?: boolean
+}) {
   const m = asMedia(media)
   return (
-    <header className={`page-head ${m ? '' : 'page-head--plain'}`}>
+    <header className={`page-head ${m ? '' : 'page-head--plain'} ${compact ? 'page-head--compact' : ''}`}>
       {m ? (
         <div className="page-head__media" data-reveal="slice">
           {isVideo(m) ? (

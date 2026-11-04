@@ -14,6 +14,15 @@ const todayISO = () => {
   return d.toISOString().slice(0, 10)
 }
 
+const COPY: Record<Locale, Record<'card' | 'yourName' | 'pickDate' | 'message' | 'via' | 'thanks' | 'sentLead' | 'reopen' | 'edit', string>> = {
+  es: { card: 'Reserva de mesa', yourName: 'Su nombre', pickDate: 'Elija una fecha', message: 'Mensaje que enviaremos', via: 'Se confirma por WhatsApp', thanks: 'Gracias', sentLead: 'Abrimos WhatsApp con su reserva lista. Solo pulse enviar y nuestro equipo le confirmará la mesa en minutos.', reopen: 'Abrir WhatsApp de nuevo', edit: 'Modificar la reserva' },
+  en: { card: 'Table reservation', yourName: 'Your name', pickDate: 'Choose a date', message: 'Message we will send', via: 'Confirmed on WhatsApp', thanks: 'Thank you', sentLead: 'WhatsApp is open with your booking ready. Just tap send and our team will confirm your table within minutes.', reopen: 'Open WhatsApp again', edit: 'Change the booking' },
+  pt: { card: 'Reserva de mesa', yourName: 'Seu nome', pickDate: 'Escolha uma data', message: 'Mensagem que enviaremos', via: 'Confirmado pelo WhatsApp', thanks: 'Obrigado', sentLead: 'Abrimos o WhatsApp com sua reserva pronta. É só tocar em enviar e nossa equipe confirma a mesa em minutos.', reopen: 'Abrir o WhatsApp de novo', edit: 'Alterar a reserva' },
+  fr: { card: 'Réservation de table', yourName: 'Votre nom', pickDate: 'Choisissez une date', message: 'Message envoyé', via: 'Confirmée par WhatsApp', thanks: 'Merci', sentLead: 'WhatsApp est ouvert avec votre réservation prête. Appuyez sur envoyer et notre équipe confirmera votre table en quelques minutes.', reopen: 'Rouvrir WhatsApp', edit: 'Modifier la réservation' },
+  de: { card: 'Tischreservierung', yourName: 'Ihr Name', pickDate: 'Datum wählen', message: 'Nachricht, die wir senden', via: 'Bestätigung per WhatsApp', thanks: 'Vielen Dank', sentLead: 'WhatsApp ist mit Ihrer Reservierung geöffnet. Tippen Sie auf Senden und unser Team bestätigt Ihren Tisch in wenigen Minuten.', reopen: 'WhatsApp erneut öffnen', edit: 'Reservierung ändern' },
+  zh: { card: '餐桌预订', yourName: '您的姓名', pickDate: '请选择日期', message: '将发送的消息', via: '通过 WhatsApp 确认', thanks: '谢谢', sentLead: 'WhatsApp 已打开，预订信息已填好。只需点击发送，我们的团队会在几分钟内确认您的餐桌。', reopen: '再次打开 WhatsApp', edit: '修改预订' },
+}
+
 // Builds the WhatsApp message live (shown as a chat bubble) and opens
 // wa.me with it. Only the anonymous shape of the request (date, time, party
 // size, occasion) is logged for the admin dashboard; no name or notes.
@@ -40,6 +49,16 @@ export function ReserveForm({
   const [guests, setGuests] = useState(2)
   const [occasion, setOccasion] = useState('')
   const [notes, setNotes] = useState('')
+  const [sent, setSent] = useState(false)
+  const t = COPY[locale] ?? COPY.es
+
+  const dateParts = useMemo(() => {
+    if (!date) return null
+    const [y, m, d] = date.split('-').map(Number)
+    const at = new Date(Date.UTC(y, m - 1, d))
+    const fmt = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(localeTags[locale], { ...o, timeZone: 'UTC' }).format(at)
+    return { weekday: fmt({ weekday: 'long' }), day: fmt({ day: 'numeric' }), month: fmt({ month: 'long' }) }
+  }, [date, locale])
 
   const prettyDate = useMemo(() => {
     if (!date) return '…'
@@ -67,6 +86,101 @@ export function ReserveForm({
       keepalive: true,
     }).catch(() => {})
     window.open(whatsappLink(whatsapp, message), '_blank', 'noopener,noreferrer')
+    setSent(true)
+    window.scrollTo({ top: Math.max(0, (document.querySelector('.form-wrap') as HTMLElement | null)?.offsetTop ?? 0) - 120, behavior: 'smooth' })
+  }
+
+  const card = (
+    <article className={`rcard ${sent ? 'rcard--sent' : ''}`} aria-live="polite">
+      <header className="rcard__head">
+        <span className="rcard__brand">
+          FOGO<small> de </small>CHÃO
+        </span>
+        <span className="rcard__branch">{branch}</span>
+      </header>
+      <p className="rcard__eyebrow">{t.card}</p>
+      <p className={`rcard__name ${name ? '' : 'is-empty'}`}>{name || t.yourName}</p>
+
+      <dl className="rcard__facts">
+        <div className="rcard__fact rcard__fact--date">
+          <dt>{labels.date}</dt>
+          {dateParts ? (
+            <dd>
+              <strong>{dateParts.day}</strong>
+              <span>
+                {dateParts.weekday}
+                <br />
+                {dateParts.month}
+              </span>
+            </dd>
+          ) : (
+            <dd className="is-empty">{t.pickDate}</dd>
+          )}
+        </div>
+        <div className="rcard__fact">
+          <dt>{labels.time}</dt>
+          <dd>
+            <strong>{time || '—'}</strong>
+          </dd>
+        </div>
+        <div className="rcard__fact">
+          <dt>{labels.guests}</dt>
+          <dd>
+            <strong key={guests} className="rcard__tick">
+              {guests}
+            </strong>
+          </dd>
+        </div>
+      </dl>
+
+      {occasion || notes ? (
+        <div className="rcard__extra">
+          {occasion ? <span className="rcard__pill">{occasion}</span> : null}
+          {notes ? <p className="rcard__notes">“{notes}”</p> : null}
+        </div>
+      ) : null}
+
+      <div className="rcard__perf" aria-hidden="true" />
+
+      <details className="rcard__message">
+        <summary>{t.message}</summary>
+        <p>{message}</p>
+      </details>
+      <footer className="rcard__foot">
+        <WhatsAppIcon size={16} />
+        <span>{t.via}</span>
+        <span className="rcard__number">{whatsapp}</span>
+      </footer>
+    </article>
+  )
+
+  if (sent) {
+    return (
+      <div className="form-wrap reserve-done" style={{ marginTop: 0 }}>
+        <div className="reserve-done__copy">
+          <span className="reserve-done__seal" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="28" height="28">
+              <path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </span>
+          <h2 className="reserve-done__title">
+            {t.thanks}
+            {name ? <em>, {name.split(' ')[0]}</em> : null}
+          </h2>
+          <p className="reserve-done__lead">{t.sentLead}</p>
+          <div className="reserve-done__actions">
+            <a className="btn btn--yes" href={whatsappLink(whatsapp, message)} target="_blank" rel="noopener noreferrer">
+              <WhatsAppIcon size={18} />
+              {t.reopen}
+            </a>
+            <button type="button" className="reserve-done__edit" onClick={() => setSent(false)}>
+              {t.edit}
+            </button>
+          </div>
+        </div>
+        <div className="reserve-preview">{card}</div>
+      </div>
+    )
   }
 
   return (
@@ -132,11 +246,8 @@ export function ReserveForm({
         {labels.note ? <p className="form__note">{labels.note}</p> : null}
       </form>
 
-      <aside className="reserve-preview" aria-label="WhatsApp">
-        <div className="reserve-preview__head">
-          <WhatsAppIcon size={20} /> {branch} · {whatsapp}
-        </div>
-        <p className="reserve-preview__bubble">{message}</p>
+      <aside className="reserve-preview" aria-label={t.card}>
+        {card}
       </aside>
     </div>
   )

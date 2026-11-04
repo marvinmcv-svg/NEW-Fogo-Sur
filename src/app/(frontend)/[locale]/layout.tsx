@@ -77,7 +77,11 @@ export default async function LocaleLayout({
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       </head>
       <body>
-        <Loader locale={locale} tagline={['Churrascaria', settings.branchName].filter(Boolean).join(' · ')} />
+        <Loader
+          logoUrl={mediaUrl(asMedia(settings.logo))}
+          name={settings.restaurantName || 'Fogo de Chão'}
+          tagline={['Churrascaria', settings.branchName].filter(Boolean).join(' · ')}
+        />
         <a className="skip-link" href="#main">
           {ui.skip}
         </a>

@@ -12,9 +12,9 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react'
 
 const MIN_MS = 1900
 const MIN_MS_REPEAT = 900
-const MAX_MS = 7000
-const SLASH_MS = 620
-const BEAT_MS = 140
+const MAX_MS = 6500
+const SLASH_MS = 1500
+const BEAT_MS = 220
 const PART_MS = 1100
 
 type Phase = 'logo' | 'slash' | 'part' | 'gone'

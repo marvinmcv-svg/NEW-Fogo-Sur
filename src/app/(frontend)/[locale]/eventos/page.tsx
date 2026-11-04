@@ -52,18 +52,20 @@ export default async function EventsPage({ params }: { params: Promise<{ locale:
           })}
         </div>
 
-        <div className="form-wrap" id="consulta">
-          <div>
-            {page.formTitle ? <h2 className="display" style={{ fontSize: 'clamp(2.4rem, 4.6vw, 4.2rem)' }}>{page.formTitle}</h2> : null}
-            {page.formIntro ? <p className="lede">{page.formIntro}</p> : null}
-          </div>
+        <section className="xsection" id="consulta">
+          {page.formTitle || page.formIntro ? (
+            <div className="xsection__head">
+              {page.formTitle ? <h2 className="display" style={{ fontSize: 'clamp(2.4rem, 4.6vw, 4.2rem)' }}>{page.formTitle}</h2> : null}
+              {page.formIntro ? <p className="lede">{page.formIntro}</p> : null}
+            </div>
+          ) : null}
           <InquiryForm
             labels={page.formLabels ?? {}}
             success={page.formSuccess ?? '✓'}
             locale={locale}
             types={packages.map((p) => p.title)}
           />
-        </div>
+        </section>
       </div>
     </>
   )

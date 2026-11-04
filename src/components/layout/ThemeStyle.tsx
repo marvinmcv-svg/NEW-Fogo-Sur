@@ -35,9 +35,6 @@ export const googleFontsHref = (settings: Setting, locale: string) => {
   const families = [
     `family=${display.replace(/ /g, '+')}:ital,wght@0,400;0,500;0,600;1,400`,
     `family=${body.replace(/ /g, '+')}:wght@300;400;500;600;700`,
-    // Reservation card: engraved numerals and a handwritten guest name.
-    'family=Bodoni+Moda:ital,wght@0,400;0,500;1,400',
-    'family=Pinyon+Script',
   ]
   if (locale === 'zh') families.push('family=Noto+Serif+SC:wght@500;700', 'family=Noto+Sans+SC:wght@400;500')
   return `https://fonts.googleapis.com/css2?${families.join('&')}&display=swap`

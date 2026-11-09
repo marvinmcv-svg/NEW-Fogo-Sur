@@ -2239,19 +2239,54 @@ html.menu-open .concierge * {
   animation: concierge-ping 2.8s var(--ease) infinite;
 }
 .flame-mark {
-  width: 28px;
-  height: 35px;
+  width: 46px;
+  height: 55px;
+  margin-top: 4px;
   overflow: visible;
 }
 .flame-mark__outer {
-  fill: var(--ember);
+  transform-origin: 50% 90%;
+  animation: fogo-tips 1.3s ease-in-out infinite alternate;
 }
-.flame-mark__inner {
-  fill: #ffd27a;
+.flame-mark__eyes {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: fogo-blink 5s infinite;
+}
+@keyframes fogo-tips {
+  to { transform: scale(1.06, 1.1) skewX(-3deg); }
+}
+@keyframes fogo-bob {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-2px) rotate(2deg); }
+}
+@keyframes fogo-blink {
+  0%, 46%, 50%, 100% { transform: none; }
+  48% { transform: scaleY(0.1); }
+}
+/* the floating host steps aside on pages with their own chat form */
+.concierge--aside {
+  right: auto;
+  left: max(16px, env(safe-area-inset-left));
+  align-items: flex-start;
+}
+.concierge--aside .concierge__chip {
+  display: none;
+}
+.concierge--aside .concierge__fab {
+  width: 74px;
+  height: 74px;
+}
+.concierge--aside .concierge__core {
+  inset: 11px;
+}
+.concierge--aside .concierge__core .flame-mark {
+  width: 36px;
+  height: 43px;
 }
 .concierge__flame {
   transform-origin: 50% 95%;
-  animation: concierge-flicker 1.6s ease-in-out infinite;
+  animation: fogo-bob 2.4s ease-in-out infinite;
   filter: drop-shadow(0 0 6px color-mix(in srgb, var(--ember) 80%, transparent));
   transition: opacity 300ms, transform 400ms var(--ease);
 }
@@ -2408,9 +2443,10 @@ html.menu-open .concierge * {
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 60%, transparent);
 }
 .concierge__avatar .flame-mark {
-  width: 18px;
-  height: 22px;
-  animation: concierge-flicker 1.6s ease-in-out infinite;
+  width: 30px;
+  height: 36px;
+  margin-top: 6px;
+  animation: fogo-bob 2.4s ease-in-out infinite;
   transform-origin: 50% 95%;
 }
 .concierge__who {
@@ -2826,13 +2862,13 @@ html:has(.loader) body {
     radial-gradient(ellipse at 50% 120%, color-mix(in srgb, var(--gold) 8%, transparent), transparent 55%),
     var(--charcoal);
   will-change: transform;
-  transition: transform 1050ms cubic-bezier(0.7, 0, 0.2, 1), filter 900ms;
+  transition: transform 950ms cubic-bezier(0.65, 0, 0.25, 1), filter 800ms;
 }
 .loader__half--top {
-  clip-path: polygon(0 0, 100% 0, 100% 40%, 0 60%);
+  clip-path: polygon(0 0, 100% 0, 0 100%);
 }
 .loader__half--bottom {
-  clip-path: polygon(0 calc(60% - 1.5px), 100% calc(40% - 1.5px), 100% 100%, 0 100%);
+  clip-path: polygon(calc(100% - 2px) 0, 100% 0, 100% 100%, 0 100%, 0 calc(100% - 2px));
 }
 .loader__logo {
   display: grid;
@@ -2924,11 +2960,29 @@ html:has(.loader) body {
   opacity: 0.8;
 }
 .loader.is-slash .loader__sword {
-  animation: loader-sword 1500ms cubic-bezier(0.45, 0, 0.3, 1) forwards;
+  filter: drop-shadow(0 0 12px rgba(255, 236, 200, 0.7)) blur(0.6px);
+}
+.loader__flash {
+  position: fixed;
+  inset: -50vmax;
+  background: radial-gradient(circle at 50% 50%, rgba(255, 244, 220, 0.5), transparent 40%);
+  opacity: 0;
+  pointer-events: none;
+}
+.loader.is-slash .loader__flash {
+  animation: loader-flash 420ms ease-out 180ms;
+}
+@keyframes loader-flash {
+  0% { opacity: 0; }
+  25% { opacity: 1; }
+  100% { opacity: 0; }
+}
+.loader.is-slash .loader__sword {
+  animation: loader-sword 300ms cubic-bezier(0.55, 0, 0.15, 1) forwards;
 }
 .loader.is-slash .loader__slash,
 .loader.is-part .loader__slash {
-  animation: loader-slash 1500ms cubic-bezier(0.45, 0, 0.3, 1) forwards;
+  animation: loader-slash 300ms cubic-bezier(0.55, 0, 0.15, 1) forwards;
 }
 .loader.is-part .loader__slash {
   animation: loader-slash-out 700ms ease-out forwards;
@@ -2936,17 +2990,17 @@ html:has(.loader) body {
   opacity: 1;
 }
 .loader.is-slash .loader__half {
-  animation: loader-shake 320ms ease-out 1150ms;
+  animation: loader-shake 260ms ease-out 240ms;
 }
 
 /* exit: the halves part along the cut */
 .loader.is-part .loader__half--top {
-  transform: translate(-3vw, -78vh) rotate(-3deg);
-  filter: brightness(0.7);
+  transform: translate(-62vw, -62vh) rotate(-4deg);
+  filter: brightness(0.6);
 }
 .loader.is-part .loader__half--bottom {
-  transform: translate(3vw, 78vh) rotate(3deg);
-  filter: brightness(0.7);
+  transform: translate(62vw, 62vh) rotate(4deg);
+  filter: brightness(0.6);
 }
 
 @keyframes loader-failsafe {
@@ -2965,12 +3019,12 @@ html:has(.loader) body {
 @keyframes loader-sword {
   0% { opacity: 0; left: 0; }
   8% { opacity: 1; }
-  85% { opacity: 1; left: 100%; }
+  70% { opacity: 1; left: 100%; }
   100% { opacity: 0; left: calc(100% + clamp(420px, 62vw, 980px)); }
 }
 @keyframes loader-slash {
   0% { opacity: 1; transform: scaleX(0); }
-  85%, 100% { opacity: 1; transform: scaleX(1); }
+  70%, 100% { opacity: 1; transform: scaleX(1); }
 }
 @keyframes loader-slash-out {
   from { opacity: 1; }
@@ -3927,6 +3981,12 @@ legend.xfield__label { margin-bottom: 10px; }
   color: #e9edef;
 }
 .xphone__back { font-size: 1.6rem; line-height: 1; opacity: 0.8; }
+.xphone__avatar .flame-mark {
+  width: 30px;
+  height: 36px;
+  margin-top: 6px;
+  animation: fogo-bob 2.4s ease-in-out infinite;
+}
 .xphone__avatar {
   flex: none;
   display: grid;

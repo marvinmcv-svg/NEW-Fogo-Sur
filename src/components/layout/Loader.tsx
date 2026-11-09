@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 
 // Opening curtain: the Fogo de Chão logo alone on the dark, then a sword
-// sweeps across the screen, slicing it on a diagonal, and the two halves
-// (logo and all) slide apart to reveal the page.
+// whips corner to corner like a ninja's cut, the screen holds for a beat,
+// and the two halves (logo and all) slide apart along the cut.
 //
 // The markup is server-rendered (this component renders on the server too),
 // so it covers the page from the very first paint. A CSS failsafe removes it
@@ -13,24 +13,23 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react'
 const MIN_MS = 1900
 const MIN_MS_REPEAT = 900
 const MAX_MS = 6500
-const SLASH_MS = 1500
-const BEAT_MS = 220
-const PART_MS = 1100
+const SLASH_MS = 300
+const BEAT_MS = 320
+const PART_MS = 950
 
 type Phase = 'logo' | 'slash' | 'part' | 'gone'
 
 export function Loader({ logoUrl, name, tagline }: { logoUrl?: string | null; name: string; tagline: string }) {
   const [phase, setPhase] = useState<Phase>('logo')
-  const [cut, setCut] = useState<{ angle: number; length: number }>({ angle: -11, length: 2200 })
+  const [cut, setCut] = useState<{ angle: number; length: number }>({ angle: -32, length: 1700 })
   const done = useRef(false)
 
   useEffect(() => {
-    // The cut runs from 60% down the left edge to 40% down the right edge.
+    // The cut runs corner to corner, bottom-left to top-right.
     const measure = () => {
       const w = window.innerWidth
       const h = window.innerHeight
-      const dy = -0.2 * h
-      setCut({ angle: (Math.atan2(dy, w) * 180) / Math.PI, length: Math.hypot(w, dy) })
+      setCut({ angle: (Math.atan2(-h, w) * 180) / Math.PI, length: Math.hypot(w, h) })
     }
     measure()
     window.addEventListener('resize', measure)
@@ -106,6 +105,7 @@ export function Loader({ logoUrl, name, tagline }: { logoUrl?: string | null; na
 
       <div className="loader__track" aria-hidden="true">
         <span className="loader__slash" />
+        <span className="loader__flash" />
         <svg className="loader__sword" viewBox="0 0 520 60">
           <defs>
             <linearGradient id="ld-blade" x1="0" x2="0" y1="0" y2="1">

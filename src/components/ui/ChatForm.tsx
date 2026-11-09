@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 
+import { FlameMark } from '../layout/Concierge'
+
 // Shared pieces for the chat-style forms (Reservar, Eventos): a step bar
 // that lights up as the guest fills the form, input icons, and a phone that
 // shows the conversation being written live.
@@ -115,7 +117,7 @@ export function ChatPhone({
             ‹
           </span>
           <span className="xphone__avatar" aria-hidden="true">
-            <Icon name="flame" size={20} />
+            <FlameMark className="flame-mark" />
           </span>
           <span className="xphone__who">
             <strong>{name}</strong>

@@ -1,6 +1,7 @@
 'use client'
 
-import { type CSSProperties, type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
+import { usePathname } from 'next/navigation'
+import { type CSSProperties, type ReactNode, useEffect, useId, useMemo, useRef, useState } from 'react'
 
 import { whatsappLink } from '../../lib/whatsapp'
 import { WhatsAppIcon } from './WhatsAppFab'
@@ -48,11 +49,11 @@ const COPY: Record<string, Copy> = {
     close: 'Cerrar',
     online: 'en línea · responde en minutos',
     today: 'HOY',
-    hello: '¡Bienvenido! 🔥 Soy tu anfitrión de Fogo de Chão. ¿En qué te ayudamos?',
+    hello: '¡Hola! 🔥 Soy FOGO, tu anfitrión en Fogo de Chão. ¿En qué te ayudo?',
     teaser: '¿Reservamos tu mesa? 🔥',
-    ring: 'RESERVAS · CONSULTAS · ',
-    chip: 'Reservas y consultas',
-    chipSub: 'Respondemos al toque',
+    ring: 'FOGO · RESERVAS · CONSULTAS · ',
+    chip: 'Habla con FOGO',
+    chipSub: 'Reservas y consultas al toque',
     topics: {
       reserve: ['Reservar una mesa', 'Elige día, hora y comensales'],
       event: ['Evento o grupo', 'Cumpleaños, empresa, celebraciones'],
@@ -82,11 +83,11 @@ const COPY: Record<string, Copy> = {
     close: 'Close',
     online: 'online · replies in minutes',
     today: 'TODAY',
-    hello: 'Welcome! 🔥 I am your Fogo de Chão host. How can we help?',
+    hello: 'Hi! 🔥 I am FOGO, your host at Fogo de Chão. How can I help?',
     teaser: 'Shall we save you a table? 🔥',
-    ring: 'RESERVATIONS · QUESTIONS · ',
-    chip: 'Bookings & questions',
-    chipSub: 'We reply in minutes',
+    ring: 'FOGO · BOOKINGS · QUESTIONS · ',
+    chip: 'Chat with FOGO',
+    chipSub: 'Bookings & questions, fast',
     topics: {
       reserve: ['Book a table', 'Pick a day, time and party size'],
       event: ['Event or group', 'Birthdays, company, celebrations'],
@@ -116,11 +117,11 @@ const COPY: Record<string, Copy> = {
     close: 'Fechar',
     online: 'online · responde em minutos',
     today: 'HOJE',
-    hello: 'Bem-vindo! 🔥 Sou seu anfitrião do Fogo de Chão. Como podemos ajudar?',
+    hello: 'Olá! 🔥 Sou o FOGO, seu anfitrião no Fogo de Chão. Como posso ajudar?',
     teaser: 'Reservamos sua mesa? 🔥',
-    ring: 'RESERVAS · DÚVIDAS · ',
-    chip: 'Reservas e dúvidas',
-    chipSub: 'Respondemos rapidinho',
+    ring: 'FOGO · RESERVAS · DÚVIDAS · ',
+    chip: 'Fale com o FOGO',
+    chipSub: 'Reservas e dúvidas, rapidinho',
     topics: {
       reserve: ['Reservar uma mesa', 'Escolha dia, hora e pessoas'],
       event: ['Evento ou grupo', 'Aniversários, empresas, celebrações'],
@@ -150,11 +151,11 @@ const COPY: Record<string, Copy> = {
     close: 'Fermer',
     online: 'en ligne · répond en quelques minutes',
     today: "AUJOURD'HUI",
-    hello: 'Bienvenue ! 🔥 Je suis votre hôte Fogo de Chão. Comment pouvons-nous vous aider ?',
+    hello: 'Bonjour ! 🔥 Je suis FOGO, votre hôte chez Fogo de Chão. Comment puis-je vous aider ?',
     teaser: 'On vous réserve une table ? 🔥',
-    ring: 'RÉSERVATIONS · QUESTIONS · ',
-    chip: 'Réservations & questions',
-    chipSub: 'Réponse en quelques minutes',
+    ring: 'FOGO · RÉSERVATIONS · QUESTIONS · ',
+    chip: 'Parlez à FOGO',
+    chipSub: 'Réservations & questions',
     topics: {
       reserve: ['Réserver une table', 'Jour, heure et nombre de convives'],
       event: ['Événement ou groupe', 'Anniversaires, entreprises, fêtes'],
@@ -184,11 +185,11 @@ const COPY: Record<string, Copy> = {
     close: 'Schließen',
     online: 'online · antwortet in Minuten',
     today: 'HEUTE',
-    hello: 'Willkommen! 🔥 Ich bin Ihr Gastgeber bei Fogo de Chão. Wie können wir helfen?',
+    hello: 'Hallo! 🔥 Ich bin FOGO, Ihr Gastgeber bei Fogo de Chão. Wie kann ich helfen?',
     teaser: 'Sollen wir Ihnen einen Tisch reservieren? 🔥',
-    ring: 'RESERVIERUNG · FRAGEN · ',
-    chip: 'Reservierung & Fragen',
-    chipSub: 'Antwort in Minuten',
+    ring: 'FOGO · RESERVIERUNG · FRAGEN · ',
+    chip: 'Mit FOGO chatten',
+    chipSub: 'Reservierung & Fragen',
     topics: {
       reserve: ['Tisch reservieren', 'Tag, Uhrzeit und Personen wählen'],
       event: ['Event oder Gruppe', 'Geburtstage, Firmen, Feiern'],
@@ -218,11 +219,11 @@ const COPY: Record<string, Copy> = {
     close: '关闭',
     online: '在线 · 几分钟内回复',
     today: '今天',
-    hello: '欢迎光临！🔥 我是 Fogo de Chão 的接待员，有什么可以帮您？',
+    hello: '您好！🔥 我是 FOGO，Fogo de Chão 的接待员，有什么可以帮您？',
     teaser: '为您预留一张桌子？🔥',
-    ring: '订位 · 咨询 · 订位 · 咨询 · ',
-    chip: '订位与咨询',
-    chipSub: '几分钟内回复',
+    ring: 'FOGO · 订位 · 咨询 · ',
+    chip: '和 FOGO 聊聊',
+    chipSub: '订位与咨询 · 几分钟内回复',
     topics: {
       reserve: ['预订餐桌', '选择日期、时间和人数'],
       event: ['活动或团体', '生日、公司、庆典'],
@@ -276,17 +277,45 @@ const TOPIC_ICONS: Record<Topic, ReactNode> = {
   ),
 }
 
+// FOGO, the house host: an original little flame with a friendly face.
 export function FlameMark({ className }: { className?: string }) {
+  const id = useId().replace(/:/g, '')
   return (
-    <svg className={className} viewBox="0 0 32 40" aria-hidden="true">
-      <path
-        className="flame-mark__outer"
-        d="M16 1c2 7 9 10.5 9 20.5C25 31 20.5 38 16 38S7 31 7 21.5c0-4.6 2-7.4 4-9.5.2 3.6 1.6 5.6 3.4 6.4C13.2 12.4 14.4 6.3 16 1Z"
-      />
+    <svg className={className} viewBox="0 0 40 48" aria-hidden="true">
+      <defs>
+        <radialGradient id={`fg-body-${id}`} cx="50%" cy="68%" r="62%">
+          <stop offset="0" stopColor="#fff1b8" />
+          <stop offset=".38" stopColor="#ffc24a" />
+          <stop offset=".72" stopColor="#ff7a1f" />
+          <stop offset="1" stopColor="#d9361a" />
+        </radialGradient>
+        <linearGradient id={`fg-tips-${id}`} x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0" stopColor="#e2401c" />
+          <stop offset="1" stopColor="#ff8a2a" />
+        </linearGradient>
+      </defs>
+      {/* back flames */}
+      <path className="flame-mark__outer" fill={`url(#fg-tips-${id})`} d="M8 22C5 15 8 9 11 5c0 5 2 7 4 8 0-6 3-10 7-13-1 5 1 8 3 10 1-3 3-5 6-6-2 4-1 8 1 11 2 3 3 6 2 10Z" />
+      {/* body */}
       <path
         className="flame-mark__inner"
-        d="M16 17c1 3.6 4.6 5.6 4.6 10.6 0 4.6-2.4 7.4-4.6 7.4s-4.6-2.8-4.6-7.4c0-2.2 1-3.8 2-4.8.2 1.8.8 2.8 1.8 3.2-.4-3.4.2-6.2.8-9Z"
+        fill={`url(#fg-body-${id})`}
+        d="M20 47c-9.5 0-15-6.4-15-14.6 0-6.6 3.4-10.6 6.4-13.6.3 3 1.5 4.6 3 5.3-.6-5.4 1.8-9.7 5.1-13.1.2 4.6 2.7 7.4 5.4 9.6 1-2.2 2.6-3.6 4.6-4.4-.9 3 0 5.6 1.6 7.8 2.3 3 3.9 5.5 3.9 9.2C35 40.6 29.5 47 20 47Z"
       />
+      {/* face */}
+      <g className="flame-mark__face">
+        <g className="flame-mark__eyes">
+          <ellipse cx="14.6" cy="32" rx="3.1" ry="3.7" fill="#fff" />
+          <ellipse cx="25.4" cy="32" rx="3.1" ry="3.7" fill="#fff" />
+          <circle cx="15.2" cy="32.8" r="2" fill="#3a140a" />
+          <circle cx="24.8" cy="32.8" r="2" fill="#3a140a" />
+          <circle cx="15.9" cy="31.9" r=".7" fill="#fff" />
+          <circle cx="25.5" cy="31.9" r=".7" fill="#fff" />
+        </g>
+        <ellipse cx="11.2" cy="37.6" rx="2" ry="1.1" fill="#ff5a3c" opacity=".55" />
+        <ellipse cx="28.8" cy="37.6" rx="2" ry="1.1" fill="#ff5a3c" opacity=".55" />
+        <path d="M16.4 38.2c1.9 2.4 5.3 2.4 7.2 0" fill="none" stroke="#3a140a" strokeWidth="1.5" strokeLinecap="round" />
+      </g>
     </svg>
   )
 }
@@ -314,6 +343,8 @@ export function Concierge({
   hours?: { days: string; time: string }[]
 }) {
   const t = COPY[locale] ?? COPY.es
+  // On the pages with their own chat form the button steps aside to the left.
+  const aside = /\/(reservar|eventos)(\/|$)/.test(usePathname() ?? '')
   const [open, setOpen] = useState(false)
   const [topic, setTopic] = useState<Topic | null>(null)
   const [teaser, setTeaser] = useState(false)
@@ -389,7 +420,7 @@ export function Concierge({
   const ring = t.ring.repeat(Math.max(1, Math.round(34 / t.ring.length)))
 
   return (
-    <div className={`concierge ${open ? 'is-open' : ''}`}>
+    <div className={`concierge ${open ? 'is-open' : ''} ${aside ? 'concierge--aside' : ''}`}>
       <div
         ref={panelRef}
         className="concierge__panel"
@@ -404,7 +435,7 @@ export function Concierge({
             <FlameMark className="flame-mark" />
           </span>
           <span className="concierge__who">
-            <strong>Fogo de Chão</strong>
+            <strong>FOGO</strong>
             <span>
               <i className="concierge__dot" aria-hidden="true" />
               {t.online}

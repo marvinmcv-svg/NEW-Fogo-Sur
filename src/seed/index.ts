@@ -193,7 +193,9 @@ async function main() {
     client = remoteClient(remote)
   } else {
     const { getPayload } = await import('payload')
-    const { default: config } = await import('../payload.config')
+    const { default: sharp } = await import('sharp')
+    const config = await (await import('../payload.config')).default
+    config.sharp = sharp
     client = localClient(await getPayload({ config }))
   }
   await seed(client)

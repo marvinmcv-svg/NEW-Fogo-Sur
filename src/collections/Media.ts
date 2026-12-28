@@ -24,8 +24,9 @@ export const Media: CollectionConfig = {
   },
   upload: {
     mimeTypes: ['image/*', 'video/mp4', 'video/webm'],
-    focalPoint: true,
-    crop: true,
+    // Cropping needs `sharp`, which does not run on Cloudflare Workers.
+    focalPoint: false,
+    crop: false,
     imageSizes: [
       { name: 'thumb', width: 480 },
       { name: 'card', width: 900 },

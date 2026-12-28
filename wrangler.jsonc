@@ -1,0 +1,19 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "fogo-de-chao-ventura-sur",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2025-09-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "fogo-de-chao-ventura-sur" }],
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  "d1_databases": [
+    { "binding": "D1", "database_name": "fogo-ventura-sur", "database_id": "2e56e0fb-a3b5-44ab-ba21-83f60b0648a3" },
+    { "binding": "NEXT_TAG_CACHE_D1", "database_name": "fogo-ventura-sur-cache", "database_id": "465146db-a3e3-49fe-9351-6b311b17e3b6" }
+  ],
+  "r2_buckets": [
+    { "binding": "MEDIA", "bucket_name": "fogo-ventura-sur-media" },
+    { "binding": "NEXT_INC_CACHE_R2_BUCKET", "bucket_name": "fogo-ventura-sur-cache" }
+  ]
+}

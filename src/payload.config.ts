@@ -1,7 +1,6 @@
-import { postgresAdapter } from '@payloadcms/db-postgres'
-import { sqliteAdapter } from '@payloadcms/db-sqlite'
+import { sqliteD1Adapter } from '@payloadcms/db-d1-sqlite'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
-import { vercelBlobStorage } from '@payloadcms/storage-vercel-blob'
+import { r2Storage } from '@payloadcms/storage-r2'
 import { de } from '@payloadcms/translations/languages/de'
 import { en } from '@payloadcms/translations/languages/en'
 import { es } from '@payloadcms/translations/languages/es'
@@ -10,7 +9,6 @@ import { pt } from '@payloadcms/translations/languages/pt'
 import { zh } from '@payloadcms/translations/languages/zh'
 import path from 'path'
 import { buildConfig } from 'payload'
-import sharp from 'sharp'
 import { fileURLToPath } from 'url'
 
 import { Cuts } from './collections/Cuts'
@@ -28,6 +26,7 @@ import { Navigation } from './globals/Navigation'
 import { CutsPage, EventsPage, MenuPage, ReservePage, VisitPage, WeekPage } from './globals/PageGlobals'
 import { Settings } from './globals/Settings'
 import { defaultLocale, localeNames, locales } from './i18n/locales'
+import { getBindings } from './lib/bindings'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -35,24 +34,12 @@ const dirname = path.dirname(filename)
 // The restaurant team edits content; the raw "API" tab is developer noise.
 const withoutApiTab = <T extends { admin?: object }>(config: T): T => ({ ...config, admin: { ...config.admin, hideAPIURL: true } })
 
-const databaseUri = process.env.DATABASE_URI || 'file:./fogo.db'
+// D1 (database) and R2 (media). Locally both are emulated by wrangler under
+// .wrangler/state; on Cloudflare they are the Worker's own bindings.
+const { D1, MEDIA } = await getBindings()
 
-// Local development and the seed run on SQLite; production uses Postgres
-// (Supabase/Neon) because serverless hosts have no persistent disk.
-const db = databaseUri.startsWith('postgres')
-  ? postgresAdapter({
-      pool: {
-        connectionString: databaseUri,
-        max: 5,
-        // Managed Postgres (Supabase pooler) encrypts traffic with its own CA.
-        ssl: /localhost|127\.0\.0\.1/.test(databaseUri) ? undefined : { rejectUnauthorized: false },
-      },
-      // Supabase: the CMS gets its own schema and login role (see README).
-      schemaName: process.env.DATABASE_SCHEMA || undefined,
-      migrationDir: path.resolve(dirname, 'migrations'),
-      push: false,
-    })
-  : sqliteAdapter({ client: { url: databaseUri } })
+// Admin sessions are signed with this: never fall back to a known value in production.
+const secret = process.env.PAYLOAD_SECRET || (process.env.NODE_ENV === 'production' ? '' : 'dev-only-secret-change-me')
 
 export default buildConfig({
   serverURL: process.env.NEXT_PUBLIC_SERVER_URL || '',
@@ -94,16 +81,18 @@ export default buildConfig({
   ),
   globals: [Home, MenuPage, CutsPage, WeekPage, EventsPage, VisitPage, ReservePage, Settings, Navigation].map(withoutApiTab),
   editor: lexicalEditor(),
-  secret: process.env.PAYLOAD_SECRET || 'dev-only-secret-change-me',
+  secret,
   typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
-  db,
-  sharp,
+  db: sqliteD1Adapter({
+    binding: D1,
+    migrationDir: path.resolve(dirname, 'migrations'),
+    push: false,
+  }),
+  // No `sharp` here: it is a native module and does not run on Workers. The
+  // seed adds it (Node) to create the resized copies; photos uploaded in the
+  // admin are served as uploaded.
   upload: { limits: { fileSize: 40_000_000 } },
   plugins: [
-    vercelBlobStorage({
-      enabled: Boolean(process.env.BLOB_READ_WRITE_TOKEN),
-      collections: { media: true },
-      token: process.env.BLOB_READ_WRITE_TOKEN || '',
-    }),
+    r2Storage({ bucket: MEDIA, collections: { media: true } }),
   ],
 })

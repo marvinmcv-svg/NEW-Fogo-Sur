@@ -21,7 +21,7 @@ green/red Card → Bar → Semana Fogo → Your table. Planning rationale lives 
 Next.js 15 (App Router, static pages + on-save revalidation) · Payload CMS 3 (embedded admin,
 field-level localization, drafts on custom pages, live preview) · GSAP ScrollTrigger + Lenis
 (scroll choreography) · 2D-canvas ember field · plain CSS design system with tokens from the CMS.
-SQLite locally; Postgres + Vercel Blob in production.
+Cloudflare D1 + R2, emulated locally by wrangler.
 
 ## Motion system (what's animated and why)
 
@@ -44,6 +44,7 @@ immediately), pauses off-screen, and videos are muted, lazy, ≤ 2.5 MB each.
 ```bash
 npm install
 cp .env.example .env          # optional locally
+npx payload migrate           # creates the local database
 npm run seed                  # uploads graded media + 6-language content, prints admin login
 npm run dev                   # http://localhost:3000  ·  admin: http://localhost:3000/admin
 ```
@@ -54,22 +55,25 @@ and re-seed. Media are re-generated from the Instagram exports with `npm run med
 re-run for sharper output. The three hero reels (`seed/media/video/hero-*.mp4`) are Fogo's own reels with the
 logo/promo end cards trimmed off, muted and looped.
 
-## Deploy (Vercel + Supabase Postgres + Vercel Blob)
+## Deploy (Cloudflare Workers + D1 + R2)
 
-Live setup: Vercel project `fogo-de-chao-ventura-sur` (functions in `gru1`, São Paulo), Supabase
-project `fogo-de-chao-ventura-sur` (`sa-east-1`), Blob store `fogo-ventura-sur-media`.
+Live: https://fogo-de-chao-ventura-sur.marvinmcv.workers.dev. Worker, databases (D1) and buckets (R2) are
+declared in `wrangler.jsonc`: `D1` holds the CMS, `MEDIA` the photos and videos, and the two `NEXT_*`
+bindings hold the page cache.
 
-- Every push to the default branch deploys to production. The build runs `payload migrate` first
-  (`npm run vercel-build`), so schema changes ship as migrations: after changing collections run
-  `DATABASE_URI=postgres://x@127.0.0.1/x DATABASE_SCHEMA=payload BLOB_READ_WRITE_TOKEN=vercel_blob_rw_placeholder npm run migrate:create <name>`
-  (the Blob token placeholder matters: the storage plugin adds a column only when it is enabled) and commit
-  `src/migrations`.
-- Env vars (Vercel → Settings → Environment Variables): `DATABASE_URI` (Supabase **IPv4 pooler**,
-  role `payload`), `DATABASE_SCHEMA=payload`, `PAYLOAD_SECRET`, `BLOB_READ_WRITE_TOKEN` (added by the
-  Blob store), `NEXT_PUBLIC_SERVER_URL` (update it when a custom domain is added).
-- The CMS uses its own Postgres role and schema (`payload`), separate from Supabase's `public`.
-- Seed a fresh deployment over HTTPS (no direct DB access needed):
-  `SEED_REMOTE_URL=https://<domain> SEED_ADMIN_EMAIL=… SEED_ADMIN_PASSWORD=… npm run seed`
+```bash
+export CLOUDFLARE_API_TOKEN=… CLOUDFLARE_ACCOUNT_ID=…
+npm run migrate:live   # only when a collection changed (see below)
+npm run deploy
+```
+
+- `PAYLOAD_SECRET` is a Worker secret: `npx wrangler secret put PAYLOAD_SECRET`. The build needs any
+  non-empty value in the environment; the live one is used at run time.
+- After changing collections: `npx payload migrate:create <name>`, commit `src/migrations`, then `npm run migrate:live`.
+- `npm run seed:live` fills an empty live database. It refuses to run if there is content.
+- `sharp` does not run on Workers. The seed creates the resized copies of each photo; a photo uploaded in
+  the admin is served as uploaded, so resize it to about 1600 px wide first.
+- Next stays on 15.4 (Payload supports 15.4 or 16.3+), hence the `--dangerouslyUseUnsupportedNextVersion` flag.
 - Pages render on first visit and are cached; every admin save refreshes them.
 
 ## Admin quick guide (para el equipo del restaurante)
